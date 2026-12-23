@@ -1,4 +1,6 @@
-# MDF_AL
+# ICML_PGD
+
+For the **[toggle-switch table and replay instructions](toggle_switch/README.md)**, run `python -m toggle_switch.report` from this directory. The sections below also describe the wider MDF_AL project. Some notebooks, results and experiment modules referenced there are absent from this checkout.
 
 MMD gradient flow, parameter estimation and goodness-of-fit experiments. Run commands from the repository root. The ten [notebooks](notebooks/) contain the plots and their saved outputs. The [figures](figures/) directory holds the exported PDFs.
 
@@ -58,10 +60,22 @@ The g-and-k sweeps read `results/ablations/gk_*/` and `results/archive/cross_met
 
 ## Toggle-switch experiments
 
+The [warm-start comparison](toggle_switch/README.md) includes PGD with 20 random starts and GD with 20 or 200 random starts. It reports Type I error, power and runtime over 140 matched seeds per condition. Rebuild the table from saved scores with NumPy alone.
+
+```bash
+python -m toggle_switch.report
+```
+
+See the [experiment instructions](toggle_switch/README.md#run-the-experiment) for a smoke check and full replay. This comparison uses normalized Jacobians for PGD and clipped stochastic gradients for GD.
+
+### Earlier toggle-switch runner
+
+The original `ts.py` uses last-loss selection, a quantile cutoff and a default learning rate of zero. It does not reproduce the warm-start table. To run the earlier procedure with a nonzero learning rate, use the example below.
+
 Run PGD and SGD at horizon 10 with 160 seeds and 100 bootstrap replicates per test.
 
 ```bash
-python ts.py --Ts 10 --methods pgd sgd --seeds 160 --bootstrap 100 --output results/toggle_switch.csv
+python ts.py --Ts 10 --methods pgd sgd --seeds 160 --bootstrap 100 --learning-rate 0.2 --output results/toggle_switch.csv
 ```
 
 Use `--Ts` for one or more horizons, `--methods` for the optimizers, and `--seeds` for the number of seeds. Set the sample size with `--n`, the number of bootstrap replicates with `--bootstrap`, and the optimization iterations per fit with `--iterations`.
